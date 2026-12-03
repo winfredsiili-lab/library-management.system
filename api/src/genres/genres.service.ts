@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateGenreDto } from './dto/create-genre.dto';
 import { UpdateGenreDto } from './dto/update-genre.dto';
@@ -17,8 +17,12 @@ export class GenresService {
     return row;
   }
 
-  create(data: CreateGenreDto) {
-    return this.prisma.genre.create({ data });
+  async create(data: CreateGenreDto) {
+    try {
+      return await this.prisma.genre.create({ data });
+    } catch (e) {
+      throw this.mapError(e);
+    }
   }
 
   async update(id: number, data: UpdateGenreDto) {
@@ -38,9 +42,12 @@ export class GenresService {
     }
   }
 
-  private mapError(e: unknown, id: number) {
-    if (typeof e === 'object' && e !== null && (e as { code?: string }).code === 'P2025') {
-      return new NotFoundException(`Genre with ID ${id} was not found`);
+  private mapError(e: unknown, id?: number) {
+    const code = typeof e === 'object' && e !== null ? (e as { code?: string }).code : undefined;
+    if (code === 'P2025') return new NotFoundException(`Genre with ID ${id} was not found`);
+    if (code === 'P2002') return new ConflictException('A genre with this name already exists');
+    if (code === 'P2003') {
+      return new ConflictException('This genre still has books; move or delete them first');
     }
     return e;
   }

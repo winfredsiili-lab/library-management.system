@@ -1,4 +1,5 @@
 import { PrismaClient, Role } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
@@ -50,19 +51,36 @@ async function main() {
     await prisma.book.upsert({
       where: { isbn: book.isbn },
       update: {},
-      create: { ...book, genreId: genreIds.get(genre)! },
+      create: { ...book, totalCopies: 3, genreId: genreIds.get(genre)! },
     });
   }
 
+  // Librarian credentials come from .env so no password is hard-coded in the repo.
+  const librarianPassword = process.env.SEED_LIBRARIAN_PASSWORD;
+  if (!librarianPassword) {
+    throw new Error('Set SEED_LIBRARIAN_PASSWORD in .env before seeding.');
+  }
+  const patronPassword = process.env.SEED_PATRON_PASSWORD ?? 'Patron12345!';
+
   const librarian = await prisma.user.upsert({
     where: { email: 'librarian@library.test' },
-    update: {},
-    create: { name: 'Head Librarian', email: 'librarian@library.test', role: Role.LIBRARIAN },
+    update: { password: await bcrypt.hash(librarianPassword, 10), role: Role.LIBRARIAN },
+    create: {
+      name: 'Head Librarian',
+      email: 'librarian@library.test',
+      password: await bcrypt.hash(librarianPassword, 10),
+      role: Role.LIBRARIAN,
+    },
   });
   const patron = await prisma.user.upsert({
     where: { email: 'patron@library.test' },
-    update: {},
-    create: { name: 'Sample Patron', email: 'patron@library.test', role: Role.PATRON },
+    update: { password: await bcrypt.hash(patronPassword, 10) },
+    create: {
+      name: 'Sample Patron',
+      email: 'patron@library.test',
+      password: await bcrypt.hash(patronPassword, 10),
+      role: Role.PATRON,
+    },
   });
 
   const cosmos = await prisma.book.findUnique({ where: { isbn: '9780345539434' } });

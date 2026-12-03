@@ -1,9 +1,10 @@
-import { IsInt, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
+import { IsInt, IsISBN, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
 
 export class UpdateBookDto {
   @IsOptional() @IsString() @IsNotEmpty() title?: string;
   @IsOptional() @IsString() @IsNotEmpty() author?: string;
-  @IsOptional() @IsString() isbn?: string;
+  @IsOptional() @IsISBN() isbn?: string;
   @IsOptional() @IsInt() @Min(0) publishedYear?: number;
+  @IsOptional() @IsInt() @Min(1) totalCopies?: number;
   @IsOptional() @IsInt() genreId?: number;
 }

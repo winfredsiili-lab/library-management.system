@@ -11,7 +11,7 @@ A NestJS + Prisma + PostgreSQL REST API for a library's book catalog. The `api/`
 ```bash
 cd api
 npm install                 # also runs `prisma generate`
-cp .env.example .env        # then paste your real DATABASE_URL into .env
+cp .env.example .env        # then fill in DATABASE_URL, JWT_SECRET, SEED_LIBRARIAN_PASSWORD
 npx prisma migrate dev --name init   # creates the tables on your hosted DB
 npx prisma db seed          # 5 genres, 16 books, 2 users, 1 review
 npm run start:dev           # http://localhost:3000
@@ -23,11 +23,19 @@ Browse the data with `npx prisma studio`.
 
 ## Endpoints
 
-| Resource | Routes |
-| --- | --- |
-| Books | `GET/POST /books`, `GET/PATCH/DELETE /books/:id` |
-| Genres | `GET/POST /genres`, `GET/PATCH/DELETE /genres/:id` |
-| Users | `GET/POST /users`, `GET/PATCH/DELETE /users/:id` |
+| Resource | Routes | Access |
+| --- | --- | --- |
+| Auth | `POST /auth/register`, `POST /auth/login` | Public (login limited to 5/min per IP) |
+| Books | `GET /books`, `GET /books/:id` | Public |
+| Books | `POST /books`, `PATCH/DELETE /books/:id` | LIBRARIAN |
+| Genres | `GET /genres`, `GET /genres/:id` | Public |
+| Genres | `POST /genres`, `PATCH/DELETE /genres/:id` | LIBRARIAN |
+| Users | `GET /users/profile` | Any logged-in user |
+| Users | `GET /users`, `GET/PATCH/DELETE /users/:id` | LIBRARIAN |
+
+`GET /books` accepts `genreId`, `search` (title or author, case-insensitive), `page` (default 1) and `limit` (default 10, max 100) and returns `{ data, meta: { total, page, limit, totalPages } }`.
+
+Send the token from login as `Authorization: Bearer <token>`. A ready-made Postman collection is in `docs/postman_collection.json`.
 
 Bodies are validated globally: unknown fields return `400`, missing records return `404`.
 

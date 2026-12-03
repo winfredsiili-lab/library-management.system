@@ -1,6 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 
 @Injectable()
@@ -15,10 +14,6 @@ export class UsersService {
     const row = await this.prisma.user.findUnique({ where: { id }, include: { reviews: true } });
     if (!row) throw new NotFoundException(`User with ID ${id} was not found`);
     return row;
-  }
-
-  create(data: CreateUserDto) {
-    return this.prisma.user.create({ data });
   }
 
   async update(id: number, data: UpdateUserDto) {

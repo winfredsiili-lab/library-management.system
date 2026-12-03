@@ -1,4 +1,4 @@
-import { IsInt, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
+import { IsInt, IsISBN, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
 
 export class CreateBookDto {
   @IsString()
@@ -10,13 +10,17 @@ export class CreateBookDto {
   author!: string;
 
   @IsOptional()
-  @IsString()
+  @IsISBN()
   isbn?: string;
 
   @IsOptional()
   @IsInt()
   @Min(0)
   publishedYear?: number;
+
+  @IsInt()
+  @Min(1)
+  totalCopies!: number;
 
   @IsInt()
   genreId!: number;
